@@ -96,14 +96,24 @@ class external extends \external_api {
         // Récupérer les tentatives
         $attempts = $DB->get_records_select('quiz_attempts', $where, $sqlparams);
     
+        // Récupérer l'iteminstance depuis grade_items pour ce module
+        $gradeitem = $DB->get_record('grade_items', [
+            'itemtype' => 'mod',
+            'itemmodule' => 'quiz',
+            'iteminstance' => $quiz->id,
+            'courseid' => $quiz->course,
+        ]);
+
         // Enrichir les résultats avec les informations utilisateur
         $result = [];
         foreach ($attempts as $attempt) {
             $user = $DB->get_record('user', ['id' => $attempt->userid], 'firstname, lastname, email', MUST_EXIST);
             $result[] = [
-                'attemptid' => (int)$attempt->id,
-                'userid'    => (int)$attempt->userid,
-                'user'      => [
+                'attemptid'    => (int)$attempt->id,
+                'userid'       => (int)$attempt->userid,
+                'iteminstance' => $gradeitem ? (int)$gradeitem->iteminstance : (int)$quiz->id,
+                'cmid'         => (int)$cm->id,
+                'user'         => [
                     'firstname' => $user->firstname,
                     'lastname'  => $user->lastname,
                     'email'     => $user->email,
@@ -134,9 +144,11 @@ class external extends \external_api {
     public static function search_attempts_returns() {
         return new \external_multiple_structure(
             new \external_single_structure([
-                'attemptid' => new \external_value(PARAM_INT, 'ID unique de la tentative'),
-                'userid'    => new \external_value(PARAM_INT, 'ID de l\'utilisateur'),
-                'user'      => new \external_single_structure([
+                'attemptid'    => new \external_value(PARAM_INT, 'ID unique de la tentative'),
+                'userid'       => new \external_value(PARAM_INT, 'ID de l\'utilisateur'),
+                'iteminstance' => new \external_value(PARAM_INT, 'ID de l\'instance du module (quiz/assign) dans grade_items'),
+                'cmid'         => new \external_value(PARAM_INT, 'ID du module de cours (course_modules)'),
+                'user'         => new \external_single_structure([
                     'firstname' => new \external_value(PARAM_TEXT, 'Prénom de l\'utilisateur'),
                     'lastname'  => new \external_value(PARAM_TEXT, 'Nom de l\'utilisateur'),
                     'email'     => new \external_value(PARAM_EMAIL, 'Email de l\'utilisateur'),

@@ -217,7 +217,7 @@ class external_test extends \advanced_testcase {
         $attempt = $result[0];
 
         // Vérifier que seuls les champs prévus sont présents
-        $expectedKeys = ['attemptid', 'userid', 'user', 'attempt', 'timing'];
+        $expectedKeys = ['attemptid', 'userid', 'iteminstance', 'cmid', 'user', 'attempt', 'timing'];
         $this->assertEquals($expectedKeys, array_keys($attempt));
 
         // Vérifier la structure des sous-sections
