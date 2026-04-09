@@ -10,7 +10,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version = 2024032036;  // Version du plugin (YYYYMMDDXX)
+$plugin->version = 2024032037;  // Version du plugin (YYYYMMDDXX)
 $plugin->requires = 2022112800; // Version minimale de Moodle requise
 $plugin->component = 'local_ws_quiz_search_attempt'; // Nom du plugin
 $plugin->dependencies = array(
